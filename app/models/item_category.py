@@ -14,6 +14,6 @@ class ItemCategory(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True, max_length=100)
     shop_id: int = Field(foreign_key="shops.id", index=True, ondelete="CASCADE")
-    items: list["Item"] = Relationship(back_populates="category", sa_relationship_kwargs={"cascade": "all, delete"})
+    items: list["Item"] = Relationship(back_populates="category")
 
     

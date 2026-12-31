@@ -16,5 +16,4 @@ class ShopCategory(SQLModel, table=True):
     description: str | None = None
     shops: list["Shop"] = Relationship(
         back_populates="category",
-        sa_relationship_kwargs={"cascade": "all, delete"},
     )
