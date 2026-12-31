@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from models.shop_category import ShopCategory
+from app.models.shop_category import ShopCategory
 from sqlmodel import SQLModel, Field, Relationship
 
 class Shop(SQLModel, table=True):

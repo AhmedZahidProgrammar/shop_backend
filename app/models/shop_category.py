@@ -1,6 +1,6 @@
 from typing import Optional
 
-from models.shop import Shop
+from app.models.shop import Shop
 from sqlmodel import Field, SQLModel, Relationship
 
 
