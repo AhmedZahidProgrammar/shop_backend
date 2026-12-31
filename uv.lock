@@ -1471,6 +1471,7 @@ source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "pydantic-settings" },
     { name = "pymysql" },
     { name = "sqlmodel" },
 ]
@@ -1479,6 +1480,7 @@ dependencies = [
 requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.170.8" },
+    { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "pymysql", specifier = ">=1.2.4" },
     { name = "sqlmodel", specifier = ">=0.0.67" },
 ]

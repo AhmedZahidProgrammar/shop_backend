@@ -1,0 +1,31 @@
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from config import Settings, get_settings
+from database import SessionDep, create_db_and_tables
+from fastapi import Depends, FastAPI
+from sqlmodel import text
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db_and_tables()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+@app.get("/info")
+def info(settings: Annotated[Settings, Depends(get_settings)]):
+    return {
+        "app_name": settings.app_name,
+        "debug": settings.debug,
+        "database_url": settings.database_url,
+    }
+
+
+@app.get("/health/db")
+def db_health(session: SessionDep):
+    session.exec(text("SELECT 1"))
+    return {"database": "ok"}
