@@ -14,8 +14,8 @@ class Item(SQLModel, table=True):
     __tablename__ = "items"  # pyright: ignore[reportAssignmentType]
 
     id: int | None = Field(default=None, primary_key=True)
-    shop_id: int = Field(foreign_key="shops.id", index=True)
-    category_id: int = Field(foreign_key="item_categories.id", index=True)
+    shop_id: int = Field(foreign_key="shops.id", index=True, ondelete="CASCADE")
+    category_id: int = Field(foreign_key="item_categories.id", index=True, ondelete="SET NULL", nullable=True)
     name: str = Field(index=True, max_length=100)
     description: str | None = Field(default=None)
     price: Decimal = Field(index=True, ge=0, max_digits=10, decimal_places=2)

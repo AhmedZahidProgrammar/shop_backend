@@ -4,7 +4,7 @@ from typing import Annotated
 # Import every model so its table is registered before create_all runs.
 import models.item_category  # noqa: F401
 import models.item  # noqa: F401
-import models.stocklog  # noqa: F401
+import models.stock_log  # noqa: F401
 import models.shop  # noqa: F401
 import models.shop_category  # noqa: F401
 import models.users  # noqa: F401

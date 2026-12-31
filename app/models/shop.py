@@ -15,8 +15,8 @@ class Shop(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True)
     description: str | None = None
-    shop_category_id: int = Field(foreign_key="shop_categories.id")
-    owner_id: int = Field(foreign_key="users.id")
+    shop_category_id: int = Field(foreign_key="shop_categories.id", ondelete="RESTRICT")
+    owner_id: int = Field(foreign_key="users.id", ondelete="RESTRICT")
     address: str | None = None
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
