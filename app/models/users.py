@@ -7,7 +7,7 @@ class User(SQLModel, table=True):
     __tablename__ = "users"  # pyright: ignore[reportAssignmentType]
 
     id: int | None = Field(default=None, primary_key=True)
-    name: str = Field(index=True, max_length=100)
+    name: str = Field(max_length=100)
     # Store emails lowercased: normalise in the create schema/endpoint before saving.
     email: str = Field(index=True, max_length=100, unique=True)
     hashed_password: str = Field(max_length=255)
