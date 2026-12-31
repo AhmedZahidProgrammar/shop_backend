@@ -19,4 +19,4 @@ class Settings(BaseSettings):
 # Cache the settings object so the .env file is only read once
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings()  # pyright: ignore[reportCallIssue]
