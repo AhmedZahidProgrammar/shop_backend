@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, SQLModel, create_engine
 
-from config import get_settings
+from app.config import get_settings
 
 settings = get_settings()
 

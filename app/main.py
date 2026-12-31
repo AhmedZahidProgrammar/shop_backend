@@ -1,17 +1,14 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-# Import every model so its table is registered before create_all runs.
-import models.item_category  # noqa: F401
-import models.item  # noqa: F401
-import models.stock_log  # noqa: F401
-import models.shop  # noqa: F401
-import models.shop_category  # noqa: F401
-import models.users  # noqa: F401
-from config import Settings, get_settings
-from database import SessionDep, create_db_and_tables
 from fastapi import Depends, FastAPI
 from sqlmodel import text
+
+from app.config import Settings, get_settings
+from app.database import SessionDep, create_db_and_tables
+
+# Import every model so its table is registered before create_all runs.
+from app.models import item, item_category, shop, shop_category, stock_log, users  # noqa: F401
 
 
 @asynccontextmanager

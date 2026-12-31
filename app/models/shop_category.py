@@ -5,7 +5,7 @@ from sqlmodel import Field, Relationship, SQLModel
 # Imported for type hints only: a runtime import would be circular,
 # because shop.py imports ShopCategory.
 if TYPE_CHECKING:
-    from models.shop import Shop
+    from app.models.shop import Shop
 
 
 class ShopCategory(SQLModel, table=True):
