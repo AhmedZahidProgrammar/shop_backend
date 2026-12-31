@@ -8,6 +8,7 @@ class User(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True, max_length=100)
-    email: str = Field(index=True, max_length=100, unique=True, lowercase=True)
+    # Store emails lowercased: normalise in the create schema/endpoint before saving.
+    email: str = Field(index=True, max_length=100, unique=True)
     hashed_password: str = Field(max_length=255)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), nullable=False)

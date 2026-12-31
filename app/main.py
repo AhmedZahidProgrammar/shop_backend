@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import models.users  # noqa: F401  (registers the users table before create_all)
 from config import Settings, get_settings
 from database import SessionDep, create_db_and_tables
 from fastapi import Depends, FastAPI
