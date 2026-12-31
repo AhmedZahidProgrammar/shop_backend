@@ -1,8 +1,8 @@
-
 from datetime import UTC, datetime
 from decimal import Decimal
+from enum import Enum
 
-from sqlmodel import Enum, Field, SQLModel
+from sqlmodel import Field, SQLModel
 
 
 class StockReasonState(str, Enum):
@@ -11,8 +11,8 @@ class StockReasonState(str, Enum):
     DAMAGED = "damaged"
     CORRECTION = "correction"
 
-class Stocklog(SQLModel):
-    __tablename__ = "stocklogs"  # pyright: ignore[reportAssignmentType]
+class Stocklog(SQLModel, table=True):
+    __tablename__ = "stock_logs"  # pyright: ignore[reportAssignmentType]
 
     id: int | None = Field(default=None, primary_key=True)
     item_id: int = Field(foreign_key="items.id", index=True)

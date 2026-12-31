@@ -34,5 +34,5 @@ def info(settings: Annotated[Settings, Depends(get_settings)]):
 
 @app.get("/health/db")
 def db_health(session: SessionDep):
-    session.execute(text("SELECT 1"))
+    session.connection().execute(text("SELECT 1"))
     return {"database": "ok"}

@@ -1,13 +1,16 @@
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
 
-from models.item_category import ItemCategory
+# Imported for type hints only: a runtime import would be circular,
+# because item_category.py imports Item.
+if TYPE_CHECKING:
+    from models.item_category import ItemCategory
 
 
-
-class Item(SQLModel):
+class Item(SQLModel, table=True):
     __tablename__ = "items"  # pyright: ignore[reportAssignmentType]
 
     id: int | None = Field(default=None, primary_key=True)
