@@ -12,13 +12,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import models  # noqa: F401
 from app.config import Settings, get_settings
 from app.database import SessionDep
-from app.routers import auth, user
+from app.routers import auth, shop_category, user
 from app.schemas.error_response import ErrorResponse
 
 app = FastAPI()
 
 app.include_router(auth.router)
 app.include_router(user.router)
+app.include_router(shop_category.router)
 
 
 @app.get("/info")
