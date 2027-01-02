@@ -4,14 +4,16 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
+from app.config import get_settings
 from app.database import SessionDep
 from app.models import User
+from app.schemas.auth import AuthToken
 from app.schemas.base_response import BaseResponse
 from app.schemas.error_response import ErrorResponse
 from app.schemas.success_response import SuccessResponse
 from app.schemas.users import UserCreate, UserPublic
 from app.schemas.verification import ResendVerificationRequest, VerifyEmailRequest
-from app.security import hash_password
+from app.security import create_access_token, hash_password
 from app.service.verification import VerificationError, VerificationService
 from app.utils.constants import Constants
 
@@ -89,26 +91,36 @@ def signup(
 
 @router.post(
     "/verify-email",
-    response_model=SuccessResponse[UserPublic],
+    response_model=SuccessResponse[AuthToken],
     responses={
         400: error_doc(400, "Invalid or expired code"),
+        409: error_doc(409, "Email already verified. Please log in."),
         429: error_doc(429, "Too many attempts. Request a new code."),
         **SERVER_ERROR_DOC,
     },
 )
 def verify_email(
     data: VerifyEmailRequest, session: SessionDep
-) -> SuccessResponse[UserPublic]:
-    """Check the 6-digit code from the verification email."""
+) -> SuccessResponse[AuthToken]:
+    """Check the 6-digit code from the verification email and log the user in.
+
+    On success the response contains an access token, so the app can go
+    straight to the logged-in screens without a separate login step.
+    """
     try:
         user = VerificationService.verify_code(session, data.email, data.code)
     except VerificationError as e:
         raise HTTPException(status_code=e.status_code, detail=e.message) from None
 
+    assert user.id is not None
     return SuccessResponse(
         message="Email verified",
         status_code=status.HTTP_200_OK,
-        data=UserPublic.model_validate(user),
+        data=AuthToken(
+            access_token=create_access_token(user.id),
+            expires_in=get_settings().access_token_expire_minutes * 60,
+            user=UserPublic.model_validate(user),
+        ),
     )
 
 
