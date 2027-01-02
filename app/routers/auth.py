@@ -13,13 +13,9 @@ from app.schemas.users import UserCreate, UserPublic
 from app.schemas.verification import ResendVerificationRequest, VerifyEmailRequest
 from app.security import hash_password
 from app.service.verification import VerificationError, VerificationService
+from app.utils.constants import Constants
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-EMAIL_TAKEN = "Email already registered"
-RESEND_MESSAGE = (
-    "If that account exists and isn't verified yet, a new code has been sent."
-)
 
 
 def error_doc(status_code: int, message: str) -> dict[str, Any]:
@@ -47,7 +43,7 @@ SERVER_ERROR_DOC: dict[int | str, dict[str, Any]] = {
     "/signup",
     response_model=SuccessResponse[UserPublic],
     status_code=status.HTTP_201_CREATED,
-    responses={409: error_doc(409, EMAIL_TAKEN), **SERVER_ERROR_DOC},
+    responses={409: error_doc(409, Constants.EMAIL_TAKEN), **SERVER_ERROR_DOC},
 )
 def signup(
     data: UserCreate, session: SessionDep, background_tasks: BackgroundTasks
@@ -56,7 +52,9 @@ def signup(
     # Friendly check first, so the common case gets a clear error.
     existing = session.exec(select(User).where(User.email == data.email)).first()
     if existing:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN)
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=Constants.EMAIL_TAKEN
+        )
 
     user = User(
         name=data.name,
@@ -71,7 +69,7 @@ def signup(
         # check above; the unique index on users.email stops the second one.
         session.rollback()
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN
+            status_code=status.HTTP_409_CONFLICT, detail=Constants.EMAIL_TAKEN
         ) from None
     session.refresh(user)
 
@@ -141,4 +139,6 @@ def resend_verification(
             VerificationService.send_code_email, user.email, user.name, code
         )
 
-    return BaseResponse(message=RESEND_MESSAGE, status_code=status.HTTP_200_OK)
+    return BaseResponse(
+        message=Constants.RESEND_MESSAGE, status_code=status.HTTP_200_OK
+    )
