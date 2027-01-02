@@ -8,8 +8,10 @@ from sqlmodel import text
 from app import models  # noqa: F401
 from app.config import Settings, get_settings
 from app.database import SessionDep
-
+from app.routers import auth
 app = FastAPI()
+
+app.include_router(auth.router)
 
 
 @app.get("/info")
