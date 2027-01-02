@@ -81,7 +81,10 @@ class VerificationService:
         if user is None:
             raise VerificationError(400, "Invalid or expired code")
         if user.email_verified_at is not None:
-            return user  # already verified: nothing to do
+            # Refuse rather than return the user: the caller issues a login
+            # token on success, so returning here without checking the code
+            # would let anyone log in as a verified user with any 6 digits.
+            raise VerificationError(409, "Email already verified. Please log in.")
 
         # with_for_update() locks this row until commit, so two requests guessing
         # at the same moment can't both slip past the attempts limit.

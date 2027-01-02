@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     verification_max_attempts: int = 5  # wrong guesses allowed per code
     verification_resend_cooldown_seconds: int = 60  # minimum gap between codes
 
+    # JWT access tokens. The secret signs every token: anyone who has it can
+    # create valid tokens, so it has no default and must be set in .env.
+    # Generate one with: uv run python -c "import secrets; print(secrets.token_urlsafe(64))"
+    jwt_secret_key: SecretStr
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 24 * 90  # 90 days (about 3 months)
+
     # Tell Pydantic to load variables from the .env file
     # (path is anchored to the project root so it works from any working directory)
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env")

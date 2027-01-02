@@ -13,6 +13,7 @@ dependencies = [
     "fastapi[standard]>=0.170.8",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
     "pymysql>=1.2.4",
     "sqlmodel>=0.0.67",
 ]
