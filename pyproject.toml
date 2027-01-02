@@ -15,6 +15,11 @@ dependencies = [
     "sqlmodel>=0.0.67",
 ]
 
+# Tells `fastapi dev` / `fastapi run` where the app object lives,
+# so you can run them without passing a path.
+[tool.fastapi]
+entrypoint = "app.main:app"
+
 [project.scripts]
 shop-backend = "shop_backend:main"
 
