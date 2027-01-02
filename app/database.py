@@ -2,7 +2,7 @@ from collections.abc import Generator
 from typing import Annotated
 
 from fastapi import Depends
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, create_engine
 
 from app.config import get_settings
 
@@ -15,11 +15,6 @@ engine = create_engine(
     pool_pre_ping=True,  # drop dead connections (MySQL closes idle ones)
     pool_recycle=3600,  # recycle connections before MySQL's wait_timeout
 )
-
-
-def create_db_and_tables() -> None:
-    """Create tables for every SQLModel model imported before this runs."""
-    SQLModel.metadata.create_all(engine)
 
 
 def get_session() -> Generator[Session, None, None]:

@@ -1,23 +1,15 @@
-from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from sqlmodel import text
 
+# Load every model so SQLAlchemy can resolve relationships between them.
+# Tables are created and changed by Alembic migrations, not by the app.
+from app import models  # noqa: F401
 from app.config import Settings, get_settings
-from app.database import SessionDep, create_db_and_tables
+from app.database import SessionDep
 
-# Import every model so its table is registered before create_all runs.
-from app.models import item, item_category, shop, shop_category, stock_log, users  # noqa: F401
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    create_db_and_tables()
-    yield
-
-
-app = FastAPI(lifespan=lifespan)
+app = FastAPI()
 
 
 @app.get("/info")
