@@ -12,7 +12,7 @@ from app.schemas.success_response import SuccessResponse
 from app.schemas.users import UserCreate, UserPublic
 from app.schemas.verification import ResendVerificationRequest, VerifyEmailRequest
 from app.security import hash_password
-from app.verification import VerificationError, VerificationService
+from app.service.verification import VerificationError, VerificationService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

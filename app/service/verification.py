@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from sqlmodel import Session, col, select
 
 from app.config import get_settings
-from app.mailer import EmailHelper
+from app.utils.mailer import EmailHelper
 from app.models import EmailVerification, User
 from app.security import hash_password, verify_password
 
