@@ -4,26 +4,51 @@ from sqlmodel import select
 
 from app.database import SessionDep
 from app.models import User
+from app.schemas.error_response import ErrorResponse
+from app.schemas.success_response import SuccessResponse
 from app.schemas.users import UserCreate, UserPublic
 from app.security import hash_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+EMAIL_TAKEN = "Email already registered"
+
 
 @router.post(
     "/signup",
-    response_model=UserPublic,
+    response_model=SuccessResponse[UserPublic],
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_409_CONFLICT: {"description": "Email already registered"}},
+    # Documents the error bodies for /docs and API clients. The bodies themselves
+    # are built by the HTTPException handler in main.py, in the ErrorResponse shape.
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "model": ErrorResponse,
+            "description": EMAIL_TAKEN,
+            "content": {
+                "application/json": {
+                    "example": {"message": EMAIL_TAKEN, "status_code": 409}
+                }
+            },
+        },
+        status.HTTP_500_INTERNAL_SERVER_ERROR: {
+            "model": ErrorResponse,
+            "description": "Unexpected server error",
+            "content": {
+                "application/json": {
+                    "example": {"message": "Internal server error", "status_code": 500}
+                }
+            },
+        },
+    },
 )
-def signup(data: UserCreate, session: SessionDep) -> User:
+def signup(data: UserCreate, session: SessionDep) -> SuccessResponse[UserPublic]:
     """Create a user account."""
     # Friendly check first, so the common case gets a clear error.
     existing = session.exec(select(User).where(User.email == data.email)).first()
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered",
+            detail=EMAIL_TAKEN,
         )
 
     user = User(
@@ -40,7 +65,12 @@ def signup(data: UserCreate, session: SessionDep) -> User:
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered",
+            detail=EMAIL_TAKEN,
         ) from None
     session.refresh(user)
-    return user
+    return SuccessResponse(
+        message="User created",
+        status_code=status.HTTP_201_CREATED,
+        # UserPublic copies only the public fields, so hashed_password is left out.
+        data=UserPublic.model_validate(user),
+    )
