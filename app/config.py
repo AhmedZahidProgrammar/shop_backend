@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # Display name, so inboxes show "Shop <no-reply@...>" instead of the bare address.
     mail_from_name: str = "Shop"
 
+    # Email verification codes
+    verification_code_ttl_minutes: int = 15  # how long a code works
+    verification_max_attempts: int = 5  # wrong guesses allowed per code
+    verification_resend_cooldown_seconds: int = 60  # minimum gap between codes
+
     # Tell Pydantic to load variables from the .env file
     # (path is anchored to the project root so it works from any working directory)
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env")
