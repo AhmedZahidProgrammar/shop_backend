@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import CheckConstraint, Field, Relationship, SQLModel
 
 # Imported for type hints only: a runtime import would be circular,
 # because item_category.py imports Item.
@@ -12,6 +12,10 @@ if TYPE_CHECKING:
 
 class Item(SQLModel, table=True):
     __tablename__ = "items"  # pyright: ignore[reportAssignmentType]
+    __table_args__ = (
+        # ge=0 below only checks in Python; this makes MySQL reject negative stock too.
+        CheckConstraint("quantity >= 0", name="ck_items_quantity_non_negative"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     shop_id: int = Field(foreign_key="shops.id", index=True, ondelete="CASCADE")
