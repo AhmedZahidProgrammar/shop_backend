@@ -16,3 +16,6 @@ class User(UserBase, table=True):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC), sa_type=DATETIME(fsp=6)
     )
+    # NULL until the user enters a valid verification code; then the time (UTC)
+    # they verified. A timestamp records *when*, which a true/false flag can't.
+    email_verified_at: datetime | None = Field(default=None, sa_type=DATETIME(fsp=6))
