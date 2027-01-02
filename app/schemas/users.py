@@ -34,3 +34,5 @@ class UserPublic(UserBase):
 
     id: int
     created_at: datetime
+    # null until the user verifies their email; the Flutter app can check this.
+    email_verified_at: datetime | None = None
