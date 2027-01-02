@@ -1,8 +1,18 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.users import UserPublic
+from app.schemas.verification import NormalizedEmail
+
+
+class LoginRequest(BaseModel):
+    """Body for POST /auth/login: just the credentials, no name."""
+
+    email: NormalizedEmail
+    # No min_length: rules for *new* passwords belong to signup. Login only
+    # checks whether this matches; max_length stops huge inputs being hashed.
+    password: str = Field(min_length=1, max_length=128)
 
 
 class AuthToken(BaseModel):

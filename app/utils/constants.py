@@ -12,3 +12,5 @@ class Constants:
     RESEND_MESSAGE: Final = (
         "If that account exists and isn't verified yet, a new code has been sent."
     )
+    INVALID_CREDENTIALS: Final = "Invalid email or password"
+    EMAIL_NOT_VERIFIED: Final = "Email not verified. Check your email for a code."

@@ -7,13 +7,13 @@ from sqlmodel import select
 from app.config import get_settings
 from app.database import SessionDep
 from app.models import User
-from app.schemas.auth import AuthToken
+from app.schemas.auth import AuthToken, LoginRequest
 from app.schemas.base_response import BaseResponse
 from app.schemas.error_response import ErrorResponse
 from app.schemas.success_response import SuccessResponse
 from app.schemas.users import UserCreate, UserPublic
 from app.schemas.verification import ResendVerificationRequest, VerifyEmailRequest
-from app.security import create_access_token, hash_password
+from app.security import create_access_token, hash_password, verify_password
 from app.service.verification import VerificationError, VerificationService
 from app.utils.constants import Constants
 
@@ -39,6 +39,51 @@ def error_doc(status_code: int, message: str) -> dict[str, Any]:
 SERVER_ERROR_DOC: dict[int | str, dict[str, Any]] = {
     500: error_doc(500, "Internal server error")
 }
+
+# Checked against when the email doesn't exist, so a login for an unknown
+# email takes as long as one with a wrong password. Otherwise the response
+# time would reveal which emails have accounts.
+_DUMMY_PASSWORD_HASH = hash_password("dummy-password-for-timing")
+
+
+@router.post(
+    "/login",
+    response_model=SuccessResponse[AuthToken],
+    responses={
+        400: error_doc(400, Constants.INVALID_CREDENTIALS),
+        403: error_doc(403, Constants.EMAIL_NOT_VERIFIED),
+        **SERVER_ERROR_DOC,
+    },
+)
+def login(data: LoginRequest, session: SessionDep) -> SuccessResponse[AuthToken]:
+    """Log in with email and password and return an access token."""
+    user = session.exec(select(User).where(User.email == data.email)).first()
+    password_ok = verify_password(
+        data.password, user.hashed_password if user else _DUMMY_PASSWORD_HASH
+    )
+    # One message for both cases, so it doesn't reveal whether the email exists.
+    if user is None or not password_ok:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=Constants.INVALID_CREDENTIALS,
+        )
+    # Checked after the password, so only the account owner learns this.
+    if user.email_verified_at is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=Constants.EMAIL_NOT_VERIFIED,
+        )
+
+    assert user.id is not None
+    return SuccessResponse(
+        message="Login successful",
+        status_code=status.HTTP_200_OK,
+        data=AuthToken(
+            access_token=create_access_token(user.id),
+            expires_in=get_settings().access_token_expire_minutes * 60,
+            user=UserPublic.model_validate(user),
+        ),
+    )
 
 
 @router.post(
