@@ -1,9 +1,11 @@
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Double
+from sqlalchemy import Double, String
 from sqlalchemy.dialects.mysql import DATETIME
 from sqlmodel import Field, Relationship, SQLModel
+
+from app.utils.currency import Currency
 
 # Imported for type hints only: a runtime import would be circular,
 # because shop_category.py imports Shop.
@@ -23,6 +25,9 @@ class Shop(SQLModel, table=True):
     # DOUBLE (~15 significant digits) instead of FLOAT (~7), which is too imprecise for GPS.
     latitude: float | None = Field(default=None, ge=-90, le=90, sa_type=Double)
     longitude: float | None = Field(default=None, ge=-180, le=180, sa_type=Double)
+    # ISO 4217 code, e.g. "PKR". All of this shop's item prices are in this currency.
+    # Stored as VARCHAR(3), not a MySQL ENUM, so new currencies need no migration.
+    currency: Currency = Field(sa_type=String(3))
     pickup_enabled: bool = Field(default=True, nullable=False)
     delivery_enabled: bool = Field(default=False, nullable=False)
     delivery_radius_km: float | None = Field(default=None, ge=0)
